@@ -41,7 +41,11 @@ class AmbianceWindow(QOpenGLWindow):
         self.color_count = 0
         self.dominant_color = QColor.fromRgb(0,0,0)
         
-
+        # Cache reusable resources
+        self.color_white = QColor.fromRgb(255, 255, 255)
+        self.mono_font = QFont("Monospace", 24)
+        self.mono_font.setStyleHint(QFont.StyleHint.Monospace)
+        
     @Slot(QPixmap)
     def on_next_pixmap(self, pixmap) -> None:
         self._pixmap = pixmap
@@ -69,10 +73,8 @@ class AmbianceWindow(QOpenGLWindow):
                 
                 # Draw current time in corner
                 current_time = QTime.currentTime().toString("hh:mm:ss")
-                painter.setPen(QColor.fromRgb(255, 255, 255))  # White text
-                font = QFont("Monospace", 24)
-                font.setStyleHint(QFont.StyleHint.Monospace)
-                painter.setFont(font)
+                painter.setPen(self.color_white)
+                painter.setFont(self.mono_font)
                 
                 # Draw in bottom-right corner with some padding
                 text_rect = painter.fontMetrics().boundingRect(current_time)
