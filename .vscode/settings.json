@@ -14,5 +14,7 @@
         "<C-d>": false,
         "<C-s>": false,
         "<C-z>": false
-    }
+    },
+    "python-envs.defaultEnvManager": "ms-python.python:conda",
+    "python-envs.defaultPackageManager": "ms-python.python:conda"
 }
