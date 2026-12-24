@@ -4,8 +4,9 @@ Guidance for coding agents working in the `funbiance` repository.
 
 ## Project Overview
 
-Funbiance samples colors from a non-primary monitor and drives Philips Hue
-entertainment lights in real time. It is a Linux desktop application built with
+Funbiance samples colors from the primary monitor.  It drives Philips Hue
+entertainment lights and non-primary monitors in real time.
+It is a Linux desktop application built with
 PySide6/Qt (Widgets + QML), uses the XDG Desktop Portal and PipeWire/GStreamer
 for screen capture, and streams colors to a Hue bridge over DTLS via
 `hue-entertainment-pykit`.
