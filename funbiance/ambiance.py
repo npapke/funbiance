@@ -13,6 +13,7 @@ class Ambiance(QObject):
     def __init__(self, configuration_values):
         self._config = configuration_values
         self.capture = None
+        self.hue = None
         self.windows = []
         
     @Slot()
@@ -48,3 +49,8 @@ class Ambiance(QObject):
             self.capture.terminate()
             del self.capture
             self.capture = None
+
+        if self.hue is not None:
+            self.hue.stop()
+            del self.hue
+            self.hue = None

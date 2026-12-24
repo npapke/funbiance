@@ -32,6 +32,7 @@ class AmbianceHue(QObject):
     
     def __init__(self, config_values: ConfigValues) -> None:
         super().__init__()
+        self.streaming = None
         self._color_converter = rgbxy.Converter(rgbxy.GamutC)
         self._config = config_values
         
@@ -66,10 +67,24 @@ class AmbianceHue(QObject):
         self.streaming.set_color_space("xyb")
 
 
+    def stop(self) -> None:
+        """Stop the Hue stream if it is running."""
+        streaming = getattr(self, "streaming", None)
+        if streaming is None:
+            return
+
+        self.streaming = None
+        try:
+            streaming.stop_stream()
+        except Exception as e:  # pylint: disable=broad-except
+            logger.warning("Error stopping Hue streaming: %s", e)
+
     def __del__(self):
-        if self.streaming:
-            self.streaming.stop_stream()
-        super().__del__()
+        self.stop()
+        try:
+            super().__del__()
+        except AttributeError:
+            pass
     
 
     def make_bridge_params(self, bridge_address: str, bridge_username: str, bridge_clientkey: str) -> dict[str, str]:
@@ -145,7 +160,9 @@ class AmbianceHue(QObject):
 
     @Slot(int, int, int)
     def set_color(self, r: int, g: int, b: int) -> None:
-        
+        if self.streaming is None:
+            return
+
         h, s, v = cv_rgb_to_hsv(r, g, b)
         r, g, b = cv_hsv_to_rgb(h, min(int(s * self._config.hue_saturation), 255), v)
 

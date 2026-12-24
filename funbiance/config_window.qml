@@ -255,10 +255,7 @@ Window {
             Button {
                 text: "Stop"
                 Layout.fillWidth: true
-                onClicked: {
-                    configWindow.stopClicked()
-                    Qt.quit()
-                }
+                onClicked: configWindow.stopClicked()
             }
         }
 

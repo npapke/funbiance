@@ -1,4 +1,5 @@
 import sys
+import traceback
 from .ambiance import Ambiance
 from .config_values import ConfigValues
 from .config_window import ConfigWindow
@@ -30,15 +31,35 @@ def main():
     logger.info('========================================================================================')
     logger.info('Starting funbiance')
     
-    app = QtWidgets.QApplication(['Funbiance']) 
+    app = QtWidgets.QApplication(['Funbiance'])
+
+    def handle_exception(exc_type, exc_value, exc_tb):
+        if issubclass(exc_type, KeyboardInterrupt):
+            sys.__excepthook__(exc_type, exc_value, exc_tb)
+            return
+        traceback.print_exception(exc_type, exc_value, exc_tb)
+        logger.error("Unhandled exception", exc_info=(exc_type, exc_value, exc_tb))
+        app.exit(1)
+
+    sys.excepthook = handle_exception
+
     config_values = ConfigValues()
     config_window = ConfigWindow(config_values)
     config_window.show()
     ambiance = Ambiance(config_values)
     config_window.start_requested.connect(ambiance.on_start)
-    config_window.stop_requested.connect(ambiance.on_stop)
+
+    def stop_application():
+        ambiance.on_stop()
+        app.exit(0)
+
+    config_window.stop_requested.connect(stop_application)
+    app.aboutToQuit.connect(ambiance.on_stop)
     
-    sys.exit(app.exec())
+    exit_code = app.exec()
+    logger.info("Event loop exited with code %s", exit_code)
+    sys.stdout.flush()
+    sys.exit(exit_code)
 
 if __name__ == "__main__":
     main()
