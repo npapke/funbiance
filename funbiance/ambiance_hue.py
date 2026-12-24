@@ -20,6 +20,15 @@ class AmbianceHue(QObject):
     
     # https://en.wikipedia.org/wiki/Relative_luminance
     LUMINANCE_MULTIPLIERS = (0.2126, 0.7152, 0.0722)
+
+    # hue-entertainment-pykit hardcodes TLS-PSK-WITH-AES-256-GCM-SHA384, which
+    # newer Hue bridge firmware rejects during the DTLS handshake with a fatal
+    # alert. Offer AES-128 first (what current firmware expects) while keeping
+    # AES-256 for older bridges.
+    DTLS_CIPHERS = [
+        "TLS-PSK-WITH-AES-128-GCM-SHA256",
+        "TLS-PSK-WITH-AES-256-GCM-SHA384",
+    ]
     
     def __init__(self, config_values: ConfigValues) -> None:
         super().__init__()
@@ -46,6 +55,9 @@ class AmbianceHue(QObject):
         self.streaming = Streaming(
             self.bridge, self.entertainment_config, entertainment_service.get_ent_conf_repo()
         )
+
+        # Override the cipher suite selected by hue-entertainment-pykit.
+        self.streaming._dtls_service._ciphers = self.DTLS_CIPHERS
 
         # Start streaming messages to the bridge
         self.streaming.start_stream()
