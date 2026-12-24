@@ -25,9 +25,9 @@ normal operation.
   `numpy`, `scikit-learn`, `rgbxy`, `requests`.
 - System dependencies for screen capture: XDG Desktop Portal, PipeWire,
   GStreamer (with `pipewiresrc`, `appsink`, etc.), Qt Wayland/X11.
-- `hue-entertainment-pykit==0.9.2` is installed as a top-level module and
-  subpackages (`network`, `services`, `bridge`, `models`, `utils`) in
-  site-packages, not vendored in this repo.
+- `hue-entertainment-pykit==0.9.5` is installed as the `hue_entertainment_pykit`
+  package in site-packages, not vendored in this repo. It requires Python
+  `>=3.10,<3.13`, `requests>=2.32.5`, and `zeroconf>=0.148.0`.
 
 ## Running
 
@@ -106,18 +106,20 @@ Hue bridge DTLS uses PSK authentication: PSK identity is the Hue application ID
 (from `/auth/v1` response header `hue-application-id`) and PSK key is the
 `clientkey` hex decoded into bytes; port is UDP 2100.
 
-Important quirk: newer Hue bridge firmware rejects
-`TLS-PSK-WITH-AES-256-GCM-SHA384` (the cipher hardcoded by
-`hue-entertainment-pykit==0.9.2`) with a fatal alert (mbedtls error `0x7780`).
-`AmbianceHue.DTLS_CIPHERS` therefore overrides the library's
-`streaming._dtls_service._ciphers` with:
+Important quirk: older `hue-entertainment-pykit` releases (e.g. 0.9.2)
+hardcoded only `TLS-PSK-WITH-AES-256-GCM-SHA384`, which newer Hue bridge
+firmware rejects with a fatal alert (mbedtls error `0x7780`). Version 0.9.5
+already offers both supported suites:
 
 ```python
 ["TLS-PSK-WITH-AES-128-GCM-SHA256", "TLS-PSK-WITH-AES-256-GCM-SHA384"]
 ```
 
 Keep AES-128 first for current bridge firmware and AES-256 for older bridges.
-Also note the bridge only listens on UDP 2100 after the entertainment
+The app relies on the library's default cipher list and no longer overrides
+`streaming._dtls_service._ciphers`.
+
+The bridge only listens on UDP 2100 after the entertainment
 configuration `action: start` PUT has been sent; a handshake attempted before
 that can fail with `ConnectionRefusedError`.
 

@@ -16,7 +16,7 @@ dominantcolors==0.1.0
 executing==2.1.0
 fonttools==4.54.1
 -e git+ssh://git@github.com/npapke/funbiance.git@8db917be081e2d563de9243a7d55dea3dc2ce194#egg=funbiance
-hue-entertainment-pykit==0.9.2
+hue-entertainment-pykit==0.9.5
 idna==3.10
 ifaddr==0.2.0
 iniconfig==2.0.0
@@ -60,7 +60,7 @@ python-dateutil==2.9.0.post0
 python-mbedtls==2.10.1
 pytz==2024.2
 pyzmq==26.2.0
-requests==2.32.3
+requests==2.34.2
 requests-oauthlib==2.0.0
 rgbxy==0.5
 scikit-learn==1.5.2
@@ -78,4 +78,4 @@ typing_extensions==4.12.2
 tzdata==2024.2
 urllib3==2.2.3
 wcwidth==0.2.13
-zeroconf==0.135.0
+zeroconf==0.154.1

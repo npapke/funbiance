@@ -10,7 +10,9 @@ import logging
 class SpamFilter(logging.Filter):
     def filter(self, record):
         # Filter out the color setting spam from the hue library
-        if "Setting color" in record.getMessage() and record.name == "root":
+        if "Setting color" in record.getMessage() and (
+            record.name == "root" or record.name.startswith("hue_entertainment_pykit")
+        ):
             return False
         return True
 
@@ -25,8 +27,9 @@ def main():
         ]
     ) 
     
-    # Add spam filter to root logger
-    logging.getLogger().addFilter(SpamFilter())
+    # Add spam filter to handlers so it also applies to propagated child loggers
+    for handler in logging.getLogger().handlers:
+        handler.addFilter(SpamFilter())
     logger = logging.getLogger(__name__)
     logger.info('========================================================================================')
     logger.info('Starting funbiance')
