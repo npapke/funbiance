@@ -255,7 +255,11 @@ Window {
             Button {
                 text: "Stop"
                 Layout.fillWidth: true
-                onClicked: configWindow.stopClicked()
+                onClicked: {
+                    enabled = false
+                    opacity = 0.4
+                    configWindow.stopClicked()
+                }
             }
         }
 

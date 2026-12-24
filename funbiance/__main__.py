@@ -52,9 +52,15 @@ def main():
     ambiance = Ambiance(config_values)
     config_window.start_requested.connect(ambiance.on_start)
 
-    def stop_application():
+    def perform_stop():
+        # Let any pending UI repaint (e.g. disabled Stop button) happen first.
+        app.processEvents()
         ambiance.on_stop()
         app.exit(0)
+
+    def stop_application():
+        # Defer blocking cleanup so the UI can repaint before it blocks.
+        QtCore.QTimer.singleShot(0, perform_stop)
 
     config_window.stop_requested.connect(stop_application)
     app.aboutToQuit.connect(ambiance.on_stop)
